@@ -1,0 +1,3661 @@
+##############################################################
+## MOD Title: phpBB 2.0.23 PHP 5.6-8.5 compatibility
+## MOD Author: local update
+## MOD Description: Makes stock phpBB 2.0.23 run on PHP 5.6 through 8.5
+##                  and adds a MySQLi database driver.
+## MOD Version: 1.0.0
+##
+## Installation Level: Intermediate
+## Installation Time: 30 Minutes
+## Files To Edit:
+## admin/admin_board.php
+## admin/admin_db_utilities.php
+## admin/admin_disallow.php
+## admin/admin_forum_prune.php
+## admin/admin_forumauth.php
+## admin/admin_forums.php
+## admin/admin_groups.php
+## admin/admin_mass_email.php
+## admin/admin_ranks.php
+## admin/admin_smilies.php
+## admin/admin_styles.php
+## admin/admin_ug_auth.php
+## admin/admin_user_ban.php
+## admin/admin_users.php
+## admin/admin_words.php
+## admin/index.php
+## common.php
+## db/db2.php
+## db/msaccess.php
+## db/mssql-odbc.php
+## db/mssql.php
+## db/mysql.php
+## db/mysql4.php
+## db/postgres7.php
+## extension.inc
+## faq.php
+## groupcp.php
+## includes/auth.php
+## includes/bbcode.php
+## includes/db.php
+## includes/emailer.php
+## includes/functions.php
+## includes/functions_post.php
+## includes/functions_search.php
+## includes/functions_selects.php
+## includes/page_header.php
+## includes/sessions.php
+## includes/smtp.php
+## includes/sql_parse.php
+## includes/template.php
+## includes/usercp_avatar.php
+## includes/usercp_confirm.php
+## includes/usercp_register.php
+## index.php
+## language/lang_english/lang_admin.php
+## login.php
+## modcp.php
+## posting.php
+## privmsg.php
+## profile.php
+## search.php
+## templates/subSilver/admin/board_config_body.tpl
+## templates/subSilver/admin/index_body.tpl
+## templates/subSilver/index_body.tpl
+## templates/subSilver/overall_header.tpl
+## templates/subSilver/subSilver.cfg
+## templates/subSilver/subSilver.css
+## templates/subSilver/viewforum_body.tpl
+## viewforum.php
+## viewtopic.php
+## Included Files: db/mysqli.php, includes/php_compat.php
+##############################################################
+## Author Notes:
+##
+## After copying the files, an existing board must use MySQLi when the
+## old mysql extension is not loaded. In config.php set:
+##
+## $dbms = 'mysqli';
+##
+## New installs can select "MySQL 4.1+ (MySQLi)" in the installer.
+## The MySQL schema is unchanged.
+##
+## HTTPS is saved as cookie_secure.
+## The cookie secure setting selects HTTP or HTTPS.
+## The ACP version check is commented out. The board does not request the
+## offline phpBB update file, and the ACP does not show the version message.
+## ACP statistics show the PHP version and the database type: version.
+## Core ereg, eregi, ereg_replace, and split calls now use preg_match,
+## preg_replace, or explode. The includes/php_compat.php wrappers remain
+## for mods.
+## Core each() calls now use foreach. Magic quotes calls were removed.
+## includes/php_compat.php remains only for non-updated mods.
+##
+## These instructions cover forum files only.
+## The install- and develop folders are not included.
+##
+## After editing the files, copy install to root/install.
+## Run install/update_to_latest.php, then delete the install folder.
+##
+## FIND text matches stock phpBB 2.0.23.
+##
+##############################################################
+## Added files
+##
+## db/mysqli.php
+## includes/php_compat.php
+##
+## Edited files
+##
+## admin/admin_board.php
+## admin/admin_db_utilities.php
+## admin/admin_disallow.php
+## admin/admin_forum_prune.php
+## admin/admin_forumauth.php
+## admin/admin_forums.php
+## admin/admin_groups.php
+## admin/admin_mass_email.php
+## admin/admin_ranks.php
+## admin/admin_smilies.php
+## admin/admin_styles.php
+## admin/admin_ug_auth.php
+## admin/admin_user_ban.php
+## admin/admin_users.php
+## admin/admin_words.php
+## admin/index.php
+## common.php
+## db/db2.php
+## db/msaccess.php
+## db/mssql-odbc.php
+## db/mssql.php
+## db/mysql.php
+## db/mysql4.php
+## db/postgres7.php
+## extension.inc
+## faq.php
+## groupcp.php
+## includes/auth.php
+## includes/bbcode.php
+## includes/db.php
+## includes/emailer.php
+## includes/functions.php
+## includes/functions_post.php
+## includes/functions_search.php
+## includes/functions_selects.php
+## includes/page_header.php
+## includes/sessions.php
+## includes/smtp.php
+## includes/sql_parse.php
+## includes/template.php
+## includes/usercp_avatar.php
+## includes/usercp_confirm.php
+## includes/usercp_register.php
+## index.php
+## language/lang_english/lang_admin.php
+## login.php
+## modcp.php
+## posting.php
+## privmsg.php
+## profile.php
+## search.php
+## templates/subSilver/admin/board_config_body.tpl
+## templates/subSilver/admin/index_body.tpl
+## templates/subSilver/index_body.tpl
+## templates/subSilver/overall_header.tpl
+## templates/subSilver/subSilver.cfg
+## templates/subSilver/subSilver.css
+## templates/subSilver/viewforum_body.tpl
+## viewforum.php
+## viewtopic.php
+##
+##############################################################
+
+#
+#-----[ COPY ]------------------------------------------
+#
+copy db/mysqli.php to db/mysqli.php
+copy includes/php_compat.php to includes/php_compat.php
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+admin/admin_board.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+define('IN_PHPBB', 1);
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+if (!defined('IN_PHPBB'))
+{
+	define('IN_PHPBB', 1);
+}
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+admin/admin_db_utilities.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+define('IN_PHPBB', 1);
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+if (!defined('IN_PHPBB'))
+{
+	define('IN_PHPBB', 1);
+}
+
+#
+#-----[ FIND ]------------------------------------------
+#
+		if (eregi('char', $row['type']))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		if (preg_match('/char/i', $row['type']))
+
+#
+#-----[ FIND ]------------------------------------------
+#
+		if (eregi('numeric', $row['type']))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		if (preg_match('/numeric/i', $row['type']))
+
+#
+#-----[ FIND ]------------------------------------------
+#
+			$props['column_names'] = ereg_replace(", $", "" , $props['column_names']);
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+			$props['column_names'] = preg_replace("/, $/", "" , $props['column_names']);
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	$schema_create = ereg_replace(',' . $crlf . '$', '', $schema_create);
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	$schema_create = preg_replace('/,' . $crlf . '$/', '', $schema_create);
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	$index_create = ereg_replace(',' . $crlf . '$', '', $index_create);
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	$index_create = preg_replace('/,' . $crlf . '$/', '', $index_create);
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	$schema_create = ereg_replace(',' . $crlf . '$', "", $schema_create);
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	$schema_create = preg_replace('/,' . $crlf . '$/', "", $schema_create);
+
+#
+#-----[ FIND ]------------------------------------------
+#
+			$schema_create .= '	PRIMARY KEY (' . implode($columns, ', ') . ')';
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+			$schema_create .= '	PRIMARY KEY (' . implode(', ', $columns) . ')';
+
+#
+#-----[ FIND ]------------------------------------------
+#
+			$schema_create .= '	UNIQUE ' . substr($x,7) . ' (' . implode($columns, ', ') . ')';
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+			$schema_create .= '	UNIQUE ' . substr($x,7) . ' (' . implode(', ', $columns) . ')';
+
+#
+#-----[ FIND ]------------------------------------------
+#
+			$schema_create .= "	KEY $x (" . implode($columns, ', ') . ')';
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+			$schema_create .= "	KEY $x (" . implode(', ', $columns) . ')';
+
+#
+#-----[ FIND ]------------------------------------------
+#
+			if (eregi("char|text|bool", $aryType[$i]))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+			if (preg_match("/char|text|bool/i", $aryType[$i]))
+
+#
+#-----[ FIND ]------------------------------------------
+#
+			elseif (eregi("date|timestamp", $aryType[$i]))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+			elseif (preg_match("/date|timestamp/i", $aryType[$i]))
+
+#
+#-----[ FIND ]------------------------------------------
+#
+		$schema_vals = ereg_replace(",$", "", $schema_vals);
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		$schema_vals = preg_replace("/,$/", "", $schema_vals);
+
+#
+#-----[ FIND ]------------------------------------------
+#
+		$schema_vals = ereg_replace("^ ", "", $schema_vals);
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		$schema_vals = preg_replace("/^ /", "", $schema_vals);
+
+#
+#-----[ FIND ]------------------------------------------
+#
+		$schema_fields = ereg_replace(",$", "", $schema_fields);
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		$schema_fields = preg_replace("/,$/", "", $schema_fields);
+
+#
+#-----[ FIND ]------------------------------------------
+#
+		$schema_fields = ereg_replace("^ ", "", $schema_fields);
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		$schema_fields = preg_replace("/^ /", "", $schema_fields);
+
+#
+#-----[ FIND ]------------------------------------------
+#
+				if(ereg(",", $additional_tables))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+				if(preg_match("/,/", $additional_tables))
+
+#
+#-----[ FIND ]------------------------------------------
+#
+					$additional_tables = split(",", $additional_tables);
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+					$additional_tables = explode(",", $additional_tables);
+
+#
+#-----[ FIND ]------------------------------------------
+#
+					case 'mysql4':
+						$table_def_function = "get_table_def_mysql";
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+					case 'mysql4':
+					case 'mysqli':
+						$table_def_function = "get_table_def_mysql";
+
+#
+#-----[ FIND ]------------------------------------------
+#
+							if(!$result && ( !(SQL_LAYER == 'postgresql' && eregi("drop table", $sql) ) ) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+							if(!$result && ( !(SQL_LAYER == 'postgresql' && preg_match("/drop table/i", $sql) ) ) )
+
+#
+#-----[ FIND ]------------------------------------------
+#
+		while(list($idx_name, $props) = each($index_rows))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		foreach ($index_rows as $idx_name => $props)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	while(list($x, $columns) = @each($index))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	foreach ((is_array($index) ? $index : array()) as $x => $columns)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	if(get_magic_quotes_runtime())
+	{
+		return(stripslashes($schema_create));
+	}
+	else
+	{
+		return($schema_create);
+	}
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	return($schema_create);
+
+
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+admin/admin_disallow.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+define('IN_PHPBB', 1);
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+if (!defined('IN_PHPBB'))
+{
+	define('IN_PHPBB', 1);
+}
+
+#
+#-----[ FIND ]------------------------------------------
+#
+if( trim($disallowed) == "" )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+if( empty($disallowed) )
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+admin/admin_forum_prune.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+define('IN_PHPBB', true);
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+if (!defined('IN_PHPBB'))
+{
+	define('IN_PHPBB', true);
+}
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+admin/admin_forumauth.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+define('IN_PHPBB', 1);
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+if (!defined('IN_PHPBB'))
+{
+	define('IN_PHPBB', 1);
+}
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	while( list($key, $auth_levels) = each($simple_auth_ary))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	foreach ($simple_auth_ary as $key => $auth_levels)
+
+
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+admin/admin_forums.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+define('IN_PHPBB', 1);
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+if (!defined('IN_PHPBB'))
+{
+	define('IN_PHPBB', 1);
+}
+
+#
+#-----[ FIND ]------------------------------------------
+#
+		list($cat_id) = each($HTTP_POST_VARS['addforum']);
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		$cat_id = (is_array($HTTP_POST_VARS['addforum'])) ? key($HTTP_POST_VARS['addforum']) : '';
+
+#
+#-----[ FIND ]------------------------------------------
+#
+			while( list($field, $value) = each($forum_auth_ary) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+			foreach ($forum_auth_ary as $field => $value)
+
+
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+admin/admin_groups.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+define('IN_PHPBB', 1);
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+if (!defined('IN_PHPBB'))
+{
+	define('IN_PHPBB', 1);
+}
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+admin/admin_mass_email.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+define('IN_PHPBB', 1);
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+if (!defined('IN_PHPBB'))
+{
+	define('IN_PHPBB', 1);
+}
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+admin/admin_ranks.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+define('IN_PHPBB', 1);
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+if (!defined('IN_PHPBB'))
+{
+	define('IN_PHPBB', 1);
+}
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+admin/admin_smilies.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+define('IN_PHPBB', 1);
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+if (!defined('IN_PHPBB'))
+{
+	define('IN_PHPBB', 1);
+}
+
+#
+#-----[ FIND ]------------------------------------------
+#
+		else if( eregi('.pak$', $file) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		else if( preg_match('/.pak$/i', $file) )
+
+#
+#-----[ FIND ]------------------------------------------
+#
+		while( list($key, $value) = @each($smiley_paks) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		foreach ((is_array($smiley_paks) ? $smiley_paks : array()) as $key => $value)
+
+
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+admin/admin_styles.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+define('IN_PHPBB', 1);
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+if (!defined('IN_PHPBB'))
+{
+	define('IN_PHPBB', 1);
+}
+
+#
+#-----[ FIND ]------------------------------------------
+#
+					while(list($key, $val) = each($template_name[$i]))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+					foreach ($template_name[$i] as $key => $val)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+				$count = 0;
+
+				while(list($key, $val) = each($updated))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+				$count = 0;
+
+				foreach ($updated as $key => $val)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+					$count = 0;
+					while(list($key, $val) = each($updated_name))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+					$count = 0;
+					foreach ($updated_name as $key => $val)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+					$sql = "INSERT INTO " . THEMES_NAME_TABLE . " (themes_id, ";
+					while(list($key, $val) = each($updated_name))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+					$sql = "INSERT INTO " . THEMES_NAME_TABLE . " (themes_id, ";
+					foreach ($updated_name as $key => $val)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+				
+				while(list($key, $val) = each($updated))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+				
+				foreach ($updated as $key => $val)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+				$sql = "INSERT INTO " . THEMES_NAME_TABLE . " (themes_id, ";
+				while(list($key, $val) = each($updated_name))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+				$sql = "INSERT INTO " . THEMES_NAME_TABLE . " (themes_id, ";
+				foreach ($updated_name as $key => $val)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+					while(list($key, $val) = @each($selected_values))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+					foreach ((is_array($selected_values) ? $selected_values : array()) as $key => $val)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+					while(list($key, $val) = @each($selected_names))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+					foreach ((is_array($selected_names) ? $selected_names : array()) as $key => $val)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+				while(list($key, $val) = each($theme_rowset[$i]))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+				foreach ($theme_rowset[$i] as $key => $val)
+
+
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+admin/admin_ug_auth.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+define('IN_PHPBB', 1);
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+if (!defined('IN_PHPBB'))
+{
+	define('IN_PHPBB', 1);
+}
+
+#
+#
+#-----[ FIND ]------------------------------------------
+#
+		if (sizeof($group_user))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		if (count($group_user))
+
+#-----[ FIND ]------------------------------------------
+#
+				for($j = 0; $j < count($forum_auth_level_fields[$forum_id]); $j++)
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+				for($j = 0; $j < ((!empty($forum_auth_level_fields[$forum_id])) ? count($forum_auth_level_fields[$forum_id]) : 0); $j++)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+while( list($var, $param) = @each($params) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+foreach ((is_array($params) ? $params : array()) as $var => $param)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+				while( list($forum_id, $value) = @each($HTTP_POST_VARS['private']) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+				foreach ((is_array($HTTP_POST_VARS['private']) ? $HTTP_POST_VARS['private'] : array()) as $forum_id => $value)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+					while( list($auth_field, $exists) = @each($forum_auth_level_fields[$forum_id]) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+					foreach ((is_array($forum_auth_level_fields[$forum_id]) ? $forum_auth_level_fields[$forum_id] : array()) as $auth_field => $exists)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+					while( list($forum_id, $value) = @each($HTTP_POST_VARS['private_' . $auth_field]) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+					foreach ((is_array($HTTP_POST_VARS['private_' . $auth_field]) ? $HTTP_POST_VARS['private_' . $auth_field] : array()) as $forum_id => $value)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+			while( list($forum_id, $action) = @each($forum_auth_action) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+			foreach ((is_array($forum_auth_action) ? $forum_auth_action : array()) as $forum_id => $action)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+						$sql_value = '';
+						while ( list($auth_type, $value) = @each($update_acl_status[$forum_id]) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+						$sql_value = '';
+						foreach ((is_array($update_acl_status[$forum_id]) ? $update_acl_status[$forum_id] : array()) as $auth_type => $value)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+						$sql_values = '';
+						while ( list($auth_type, $value) = @each($update_acl_status[$forum_id]) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+						$sql_values = '';
+						foreach ((is_array($update_acl_status[$forum_id]) ? $update_acl_status[$forum_id] : array()) as $auth_type => $value)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	while( list($forum_id, $user_ary) = @each($auth_ug) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	foreach ((is_array($auth_ug) ? $auth_ug : array()) as $forum_id => $user_ary)
+
+
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+admin/admin_user_ban.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+define('IN_PHPBB', 1);
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+if (!defined('IN_PHPBB'))
+{
+	define('IN_PHPBB', 1);
+}
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+admin/admin_users.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+define('IN_PHPBB', 1);
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+if (!defined('IN_PHPBB'))
+{
+	define('IN_PHPBB', 1);
+}
+
+#
+#-----[ FIND ]------------------------------------------
+#
+				if( file_exists(@phpbb_realpath($user_avatar_loc)) && ereg(".jpg$|.gif$|.png$", $user_avatar_name) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+				if( file_exists(@phpbb_realpath($user_avatar_loc)) && preg_match("/.jpg$|.gif$|.png$/", $user_avatar_name) )
+
+#
+#-----[ FIND ]------------------------------------------
+#
+			for($i = 0; $i < count($avatar_images[$category]); $i++)
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+			for($i = 0; $i < ((!empty($avatar_images[$category])) ? count($avatar_images[$category]) : 0); $i++)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+				list($category, ) = each($avatar_images);
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+				$category = key($avatar_images);
+
+#
+#-----[ FIND ]------------------------------------------
+#
+			while( list($key) = each($avatar_images) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+			foreach (array_keys($avatar_images) as $key)
+
+
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+admin/admin_words.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+define('IN_PHPBB', 1);
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+if (!defined('IN_PHPBB'))
+{
+	define('IN_PHPBB', 1);
+}
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+admin/index.php
+
+#
+#
+#-----[ FIND ]------------------------------------------
+#
+	for($i = 0; $i < sizeof($haystack); $i++ )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	for($i = 0; $i < count($haystack); $i++ )
+
+#
+#-----[ FIND ]------------------------------------------
+#
+		"L_DB_SIZE" => $lang['Database_size'], 
+		"L_FORUM_LOCATION" => $lang['Forum_Location'],
+		"L_STARTED" => $lang['Login'],
+		"L_GZIP_COMPRESSION" => $lang['Gzip_compression'])
+	);
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		"L_DB_SIZE" => $lang['Database_size'], 
+		"L_FORUM_LOCATION" => $lang['Forum_Location'],
+		"L_STARTED" => $lang['Login'],
+		"L_GZIP_COMPRESSION" => $lang['Gzip_compression'],
+		"L_PHP_VERSION" => $lang['PHP_version'],
+		"L_DB_TYPE" => $lang['DB_type'])
+	);
+
+#-----[ FIND ]------------------------------------------
+#
+			if( preg_match("/^(3\.23|4\.|5\.)/", $version) )
+			{
+				$db_name = ( preg_match("/^(3\.23\.[6-9])|(3\.23\.[1-9][1-9])|(4\.)|(5\.)/", $version) ) ? "`$dbname`" : $dbname;
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+			if( preg_match("/^(3\.23|4\.|5\.|[6-9]\.|[1-9][0-9]+\.)/", $version) )
+			{
+				$db_name = ( preg_match("/^(3\.23\.[6-9])|(3\.23\.[1-9][1-9])|(4\.)|(5\.)|([6-9]\.)|([1-9][0-9]+\.)/", $version) ) ? "`$dbname`" : $dbname;
+
+#
+#-----[ FIND ]------------------------------------------
+#
+					$dbsize = 0;
+					for($i = 0; $i < count($tabledata_ary); $i++)
+					{
+						if( $tabledata_ary[$i]['Type'] != "MRG_MyISAM" )
+						{
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+					$dbsize = 0;
+					for($i = 0; $i < count($tabledata_ary); $i++)
+					{
+						if( isset($tabledata_ary[$i]['Type']) )
+						{
+							$table_type = $tabledata_ary[$i]['Type'];
+						}
+						else if( isset($tabledata_ary[$i]['Engine']) )
+						{
+							$table_type = $tabledata_ary[$i]['Engine'];
+						}
+						else
+						{
+							$table_type = '';
+						}
+
+						if( $table_type != "MRG_MyISAM" )
+						{
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	$template->assign_vars(array(
+		"NUMBER_OF_POSTS" => $total_posts,
+		"NUMBER_OF_TOPICS" => $total_topics,
+		"NUMBER_OF_USERS" => $total_users,
+		"START_DATE" => $start_date,
+		"POSTS_PER_DAY" => $posts_per_day,
+		"TOPICS_PER_DAY" => $topics_per_day,
+		"USERS_PER_DAY" => $users_per_day,
+		"AVATAR_DIR_SIZE" => $avatar_dir_size,
+		"DB_SIZE" => $dbsize, 
+		"GZIP_COMPRESSION" => ( $board_config['gzip_compress'] ) ? $lang['ON'] : $lang['OFF'])
+	);
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	//
+	// PHP version and database type/version
+	//
+	$php_version = phpversion();
+	$db_version = '';
+	$db_version_sql = '';
+
+	switch (SQL_LAYER)
+	{
+		case 'mysql':
+		case 'mysql4':
+			$db_type_name = 'MySQL';
+			if (function_exists('mysql_get_server_info') && !empty($db->db_connect_id))
+			{
+				$db_version = mysql_get_server_info($db->db_connect_id);
+			}
+			$db_version_sql = "SELECT VERSION() AS db_version";
+			break;
+		case 'mysqli':
+			$db_type_name = 'MySQLi';
+			if (!empty($db->db_connect_id))
+			{
+				$db_version = mysqli_get_server_info($db->db_connect_id);
+			}
+			$db_version_sql = "SELECT VERSION() AS db_version";
+			break;
+		case 'postgresql':
+			$db_type_name = 'PostgreSQL';
+			if (function_exists('pg_version') && !empty($db->db_connect_id))
+			{
+				$pg_version = pg_version($db->db_connect_id);
+				if (is_array($pg_version) && isset($pg_version['server']))
+				{
+					$db_version = $pg_version['server'];
+				}
+			}
+			$db_version_sql = "SELECT version() AS db_version";
+			break;
+		case 'mssql':
+		case 'mssql-odbc':
+			$db_type_name = 'MS SQL Server';
+			$db_version_sql = "SELECT CONVERT(varchar(32), SERVERPROPERTY('ProductVersion')) AS db_version";
+			break;
+		case 'msaccess':
+			$db_type_name = 'MS Access';
+			break;
+		case 'db2':
+			$db_type_name = 'DB2';
+			break;
+		default:
+			$db_type_name = SQL_LAYER;
+			break;
+	}
+
+	if ($db_version == '' && $db_version_sql != '')
+	{
+		if ($result = $db->sql_query($db_version_sql))
+		{
+			$row = $db->sql_fetchrow($result);
+			$db->sql_freeresult($result);
+
+			if (is_array($row))
+			{
+				foreach ($row as $key => $value)
+				{
+					if (strtolower($key) == 'db_version' && (is_string($value) || is_numeric($value)))
+					{
+						$db_version = $value;
+						break;
+					}
+				}
+			}
+		}
+	}
+
+	if (!is_string($db_version) && !is_numeric($db_version))
+	{
+		$db_version = '';
+	}
+	$db_version = trim(preg_replace("/[\r\n].*/", "", (string) $db_version));
+	if ($db_version == '')
+	{
+		$db_version = $lang['Not_available'];
+	}
+	else if (strlen($db_version) > 40)
+	{
+		if (preg_match('/[0-9]+(?:\.[0-9]+){1,3}/', $db_version, $db_version_match))
+		{
+			if (stripos($db_version, 'MariaDB') !== false)
+			{
+				$db_version = $db_version_match[0] . '-MariaDB';
+			}
+			else
+			{
+				$db_version = $db_version_match[0];
+			}
+		}
+		else
+		{
+			$db_version = substr($db_version, 0, 40);
+		}
+	}
+
+	$db_type_version = $db_type_name . ': ' . $db_version;
+	$template->assign_vars(array(
+		"NUMBER_OF_POSTS" => $total_posts,
+		"NUMBER_OF_TOPICS" => $total_topics,
+		"NUMBER_OF_USERS" => $total_users,
+		"START_DATE" => $start_date,
+		"POSTS_PER_DAY" => $posts_per_day,
+		"TOPICS_PER_DAY" => $topics_per_day,
+		"USERS_PER_DAY" => $users_per_day,
+		"AVATAR_DIR_SIZE" => $avatar_dir_size,
+		"DB_SIZE" => $dbsize, 
+		"GZIP_COMPRESSION" => ( $board_config['gzip_compress'] ) ? $lang['ON'] : $lang['OFF'],
+		"PHP_VERSION" => $php_version,
+		"DB_TYPE_VERSION" => $db_type_version)
+	);
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	// Check for new version
+	$current_version = explode('.', '2' . $board_config['version']);
+	$minor_revision = (int) $current_version[2];
+
+	$errno = 0;
+	$errstr = $version_info = '';
+
+	if ($fsock = @fsockopen('www.phpbb.com', 80, $errno, $errstr, 10))
+	{
+		@fputs($fsock, "GET /updatecheck/20x.txt HTTP/1.1\r\n");
+		@fputs($fsock, "HOST: www.phpbb.com\r\n");
+		@fputs($fsock, "Connection: close\r\n\r\n");
+
+		$get_info = false;
+		while (!@feof($fsock))
+		{
+			if ($get_info)
+			{
+				$version_info .= @fread($fsock, 1024);
+			}
+			else
+			{
+				if (@fgets($fsock, 1024) == "\r\n")
+				{
+					$get_info = true;
+				}
+			}
+		}
+		@fclose($fsock);
+
+		$version_info = explode("\n", $version_info);
+		$latest_head_revision = (int) $version_info[0];
+		$latest_minor_revision = (int) $version_info[2];
+		$latest_version = (int) $version_info[0] . '.' . (int) $version_info[1] . '.' . (int) $version_info[2];
+
+		if ($latest_head_revision == 2 && $minor_revision == $latest_minor_revision)
+		{
+			$version_info = '<p style="color:green">' . $lang['Version_up_to_date'] . '</p>';
+		}
+		else
+		{
+			$version_info = '<p style="color:red">' . $lang['Version_not_up_to_date'];
+			$version_info .= '<br />' . sprintf($lang['Latest_version_info'], $latest_version) . ' ' . sprintf($lang['Current_version_info'], '2' . $board_config['version']) . '</p>';
+		}
+	}
+	else
+	{
+		if ($errstr)
+		{
+			$version_info = '<p style="color:red">' . sprintf($lang['Connect_socket_error'], $errstr) . '</p>';
+		}
+		else
+		{
+			$version_info = '<p>' . $lang['Socket_functions_disabled'] . '</p>';
+		}
+	}
+	
+	$version_info .= '<p>' . $lang['Mailing_list_subscribe_reminder'] . '</p>';
+	
+
+	$template->assign_vars(array(
+		'VERSION_INFO'	=> $version_info,
+		'L_VERSION_INFORMATION'	=> $lang['Version_information'])
+	);
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	//
+	// Check for new version
+	// Commented out: phpBB has taken the update file offline.
+	// The original lookup is kept below and is not executed.
+	//
+	$version_info = '';
+	/*
+	// Check for new version
+	$current_version = explode('.', '2' . $board_config['version']);
+	$minor_revision = (int) $current_version[2];
+
+	$errno = 0;
+	$errstr = $version_info = '';
+
+	if ($fsock = @fsockopen('www.phpbb.com', 80, $errno, $errstr, 10))
+	{
+		@fputs($fsock, "GET /updatecheck/20x.txt HTTP/1.1\r\n");
+		@fputs($fsock, "HOST: www.phpbb.com\r\n");
+		@fputs($fsock, "Connection: close\r\n\r\n");
+
+		$get_info = false;
+		while (!@feof($fsock))
+		{
+			if ($get_info)
+			{
+				$version_info .= @fread($fsock, 1024);
+			}
+			else
+			{
+				if (@fgets($fsock, 1024) == "\r\n")
+				{
+					$get_info = true;
+				}
+			}
+		}
+		@fclose($fsock);
+
+		$version_info = explode("\n", $version_info);
+		$latest_head_revision = (int) $version_info[0];
+		$latest_minor_revision = (int) $version_info[2];
+		$latest_version = (int) $version_info[0] . '.' . (int) $version_info[1] . '.' . (int) $version_info[2];
+
+		if ($latest_head_revision == 2 && $minor_revision == $latest_minor_revision)
+		{
+			$version_info = '<p style="color:green">' . $lang['Version_up_to_date'] . '</p>';
+		}
+		else
+		{
+			$version_info = '<p style="color:red">' . $lang['Version_not_up_to_date'];
+			$version_info .= '<br />' . sprintf($lang['Latest_version_info'], $latest_version) . ' ' . sprintf($lang['Current_version_info'], '2' . $board_config['version']) . '</p>';
+		}
+	}
+	else
+	{
+		if ($errstr)
+		{
+			$version_info = '<p style="color:red">' . sprintf($lang['Connect_socket_error'], $errstr) . '</p>';
+		}
+		else
+		{
+			$version_info = '<p>' . $lang['Socket_functions_disabled'] . '</p>';
+		}
+	}
+	
+	$version_info .= '<p>' . $lang['Mailing_list_subscribe_reminder'] . '</p>';
+	
+
+	$template->assign_vars(array(
+		'VERSION_INFO'	=> $version_info,
+		'L_VERSION_INFORMATION'	=> $lang['Version_information'])
+	);
+
+	*/
+
+	$template->assign_vars(array(
+		'VERSION_INFO'	=> $version_info,
+		'L_VERSION_INFORMATION'	=> '')
+	);
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	while( list($cat, $action_array) = each($module) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	foreach ($module as $cat => $action_array)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+		while( list($action, $file)	= each($action_array) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		foreach ($action_array as $action => $file)
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+common.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+error_reporting  (E_ERROR | E_WARNING | E_PARSE); // This will NOT report uninitialized variables
+set_magic_quotes_runtime(0); // Disable magic_quotes_runtime
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+error_reporting  (E_ERROR | E_WARNING | E_PARSE); // This will NOT report uninitialized variables
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	while (list($var,) = @each($input))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	foreach (array_keys(is_array($input) ? $input : array()) as $var)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+//
+// addslashes to vars if magic_quotes_gpc is off
+// this is a security precaution to prevent someone
+// trying to break out of a SQL statement.
+//
+if( !get_magic_quotes_gpc() )
+{
+	if( is_array($HTTP_GET_VARS) )
+	{
+		while( list($k, $v) = each($HTTP_GET_VARS) )
+		{
+			if( is_array($HTTP_GET_VARS[$k]) )
+			{
+				while( list($k2, $v2) = each($HTTP_GET_VARS[$k]) )
+				{
+					$HTTP_GET_VARS[$k][$k2] = addslashes($v2);
+				}
+				@reset($HTTP_GET_VARS[$k]);
+			}
+			else
+			{
+				$HTTP_GET_VARS[$k] = addslashes($v);
+			}
+		}
+		@reset($HTTP_GET_VARS);
+	}
+
+	if( is_array($HTTP_POST_VARS) )
+	{
+		while( list($k, $v) = each($HTTP_POST_VARS) )
+		{
+			if( is_array($HTTP_POST_VARS[$k]) )
+			{
+				while( list($k2, $v2) = each($HTTP_POST_VARS[$k]) )
+				{
+					$HTTP_POST_VARS[$k][$k2] = addslashes($v2);
+				}
+				@reset($HTTP_POST_VARS[$k]);
+			}
+			else
+			{
+				$HTTP_POST_VARS[$k] = addslashes($v);
+			}
+		}
+		@reset($HTTP_POST_VARS);
+	}
+
+	if( is_array($HTTP_COOKIE_VARS) )
+	{
+		while( list($k, $v) = each($HTTP_COOKIE_VARS) )
+		{
+			if( is_array($HTTP_COOKIE_VARS[$k]) )
+			{
+				while( list($k2, $v2) = each($HTTP_COOKIE_VARS[$k]) )
+				{
+					$HTTP_COOKIE_VARS[$k][$k2] = addslashes($v2);
+				}
+				@reset($HTTP_COOKIE_VARS[$k]);
+			}
+			else
+			{
+				$HTTP_COOKIE_VARS[$k] = addslashes($v);
+			}
+		}
+		@reset($HTTP_COOKIE_VARS);
+	}
+}
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+//
+// addslashes to request vars
+// this is a security precaution to prevent someone
+// trying to break out of a SQL statement.
+//
+if( is_array($HTTP_GET_VARS) )
+{
+	foreach ($HTTP_GET_VARS as $k => $v)
+	{
+		if( is_array($HTTP_GET_VARS[$k]) )
+		{
+			foreach ($HTTP_GET_VARS[$k] as $k2 => $v2)
+			{
+				$HTTP_GET_VARS[$k][$k2] = addslashes($v2);
+			}
+			@reset($HTTP_GET_VARS[$k]);
+		}
+		else
+		{
+			$HTTP_GET_VARS[$k] = addslashes($v);
+		}
+	}
+	@reset($HTTP_GET_VARS);
+}
+
+if( is_array($HTTP_POST_VARS) )
+{
+	foreach ($HTTP_POST_VARS as $k => $v)
+	{
+		if( is_array($HTTP_POST_VARS[$k]) )
+		{
+			foreach ($HTTP_POST_VARS[$k] as $k2 => $v2)
+			{
+				$HTTP_POST_VARS[$k][$k2] = addslashes($v2);
+			}
+			@reset($HTTP_POST_VARS[$k]);
+		}
+		else
+		{
+			$HTTP_POST_VARS[$k] = addslashes($v);
+		}
+	}
+	@reset($HTTP_POST_VARS);
+}
+
+if( is_array($HTTP_COOKIE_VARS) )
+{
+	foreach ($HTTP_COOKIE_VARS as $k => $v)
+	{
+		if( is_array($HTTP_COOKIE_VARS[$k]) )
+		{
+			foreach ($HTTP_COOKIE_VARS[$k] as $k2 => $v2)
+			{
+				$HTTP_COOKIE_VARS[$k][$k2] = addslashes($v2);
+			}
+			@reset($HTTP_COOKIE_VARS[$k]);
+		}
+		else
+		{
+			$HTTP_COOKIE_VARS[$k] = addslashes($v);
+		}
+	}
+	@reset($HTTP_COOKIE_VARS);
+}
+
+
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+db/db2.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	//
+	// Constructor
+	//
+	function sql_db($sqlserver, $sqluser, $sqlpassword, $database, $persistency = true)
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	//
+	// Constructor
+	//
+	function __construct($sqlserver, $sqluser, $sqlpassword, $database, $persistency = true)
+	{
+		$this->sql_db($sqlserver, $sqluser, $sqlpassword, $database, $persistency);
+	}
+
+	function sql_db($sqlserver, $sqluser, $sqlpassword, $database, $persistency = true)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+			if(!eregi("^INSERT ",$query))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+			if(!preg_match("/^INSERT /i",$query))
+
+#
+#-----[ FIND ]------------------------------------------
+#
+				if(eregi("LIMIT", $query))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+				if(preg_match("/LIMIT/i", $query))
+
+#
+#-----[ FIND ]------------------------------------------
+#
+				if($this->query_result && eregi("^SELECT", $query))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+				if($this->query_result && preg_match("/^SELECT/i", $query))
+
+#
+#-----[ FIND ]------------------------------------------
+#
+				if(eregi("^(INSERT|UPDATE) ", $query))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+				if(preg_match("/^(INSERT|UPDATE) /i", $query))
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+db/msaccess.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	//
+	// Constructor
+	//
+	function sql_db($sqlserver, $sqluser, $sqlpassword, $database, $persistency = true)
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	//
+	// Constructor
+	//
+	function __construct($sqlserver, $sqluser, $sqlpassword, $database, $persistency = true)
+	{
+		$this->sql_db($sqlserver, $sqluser, $sqlpassword, $database, $persistency);
+	}
+
+	function sql_db($sqlserver, $sqluser, $sqlpassword, $database, $persistency = true)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+			else if( eregi("^INSERT ", $query) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+			else if( preg_match("/^INSERT /i", $query) )
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+db/mssql-odbc.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	//
+	// Constructor
+	//
+	function sql_db($sqlserver, $sqluser, $sqlpassword, $database, $persistency = true)
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	//
+	// Constructor
+	//
+	function __construct($sqlserver, $sqluser, $sqlpassword, $database, $persistency = true)
+	{
+		$this->sql_db($sqlserver, $sqluser, $sqlpassword, $database, $persistency);
+	}
+
+	function sql_db($sqlserver, $sqluser, $sqlpassword, $database, $persistency = true)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+			else if( eregi("^INSERT ", $query) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+			else if( preg_match("/^INSERT /i", $query) )
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+db/mssql.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	//
+	// Constructor
+	//
+	function sql_db($sqlserver, $sqluser, $sqlpassword, $database, $persistency = true)
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	//
+	// Constructor
+	//
+	function __construct($sqlserver, $sqluser, $sqlpassword, $database, $persistency = true)
+	{
+		$this->sql_db($sqlserver, $sqluser, $sqlpassword, $database, $persistency);
+	}
+
+	function sql_db($sqlserver, $sqluser, $sqlpassword, $database, $persistency = true)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+		if( $query_id )
+		{
+			$i = 0;
+			empty($rowset);
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		if( $query_id )
+		{
+			$i = 0;
+			$rowset = array();
+			empty($rowset);
+
+#
+#-----[ FIND ]------------------------------------------
+#
+
+			while( list($key, $value) = @each($row) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+
+			foreach ((is_array($row) ? $row : array()) as $key => $value)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+				while( list($key, $value) = @each($row) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+				foreach ((is_array($row) ? $row : array()) as $key => $value)
+
+
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+db/mysql.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	//
+	// Constructor
+	//
+	function sql_db($sqlserver, $sqluser, $sqlpassword, $database, $persistency = true)
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	//
+	// Constructor
+	//
+	function __construct($sqlserver, $sqluser, $sqlpassword, $database, $persistency = true)
+	{
+		$this->sql_db($sqlserver, $sqluser, $sqlpassword, $database, $persistency);
+	}
+
+	function sql_db($sqlserver, $sqluser, $sqlpassword, $database, $persistency = true)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+		if($query_id)
+		{
+			unset($this->rowset[$query_id]);
+			unset($this->row[$query_id]);
+			while($this->rowset[$query_id] = @mysql_fetch_array($query_id))
+			{
+				$result[] = $this->rowset[$query_id];
+			}
+			return $result;
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		if($query_id)
+		{
+			$result = array();
+			unset($this->rowset[$query_id]);
+			unset($this->row[$query_id]);
+			while($this->rowset[$query_id] = @mysql_fetch_array($query_id))
+			{
+				$result[] = $this->rowset[$query_id];
+			}
+			return $result;
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+db/mysql4.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	//
+	// Constructor
+	//
+	function sql_db($sqlserver, $sqluser, $sqlpassword, $database, $persistency = true)
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	//
+	// Constructor
+	//
+	function __construct($sqlserver, $sqluser, $sqlpassword, $database, $persistency = true)
+	{
+		$this->sql_db($sqlserver, $sqluser, $sqlpassword, $database, $persistency);
+	}
+
+	function sql_db($sqlserver, $sqluser, $sqlpassword, $database, $persistency = true)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+		if( $query_id )
+		{
+			unset($this->rowset[$query_id]);
+			unset($this->row[$query_id]);
+
+			while($this->rowset[$query_id] = mysql_fetch_array($query_id, MYSQL_ASSOC))
+			{
+				$result[] = $this->rowset[$query_id];
+			}
+
+			return $result;
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		if( $query_id )
+		{
+			$result = array();
+			unset($this->rowset[$query_id]);
+			unset($this->row[$query_id]);
+
+			while($this->rowset[$query_id] = mysql_fetch_array($query_id, MYSQL_ASSOC))
+			{
+				$result[] = $this->rowset[$query_id];
+			}
+
+			return $result;
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+db/postgres7.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	//
+	// Constructor
+	//
+	function sql_db($sqlserver, $sqluser, $sqlpassword, $database, $persistency = true)
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	//
+	// Constructor
+	//
+	function __construct($sqlserver, $sqluser, $sqlpassword, $database, $persistency = true)
+	{
+		$this->sql_db($sqlserver, $sqluser, $sqlpassword, $database, $persistency);
+	}
+
+	function sql_db($sqlserver, $sqluser, $sqlpassword, $database, $persistency = true)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+			if( ereg(":", $sqlserver) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+			if( preg_match("/:/", $sqlserver) )
+
+#
+#-----[ FIND ]------------------------------------------
+#
+				list($sqlserver, $sqlport) = split(":", $sqlserver);
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+				list($sqlserver, $sqlport) = explode(":", $sqlserver);
+
+#
+#-----[ FIND ]------------------------------------------
+#
+		if( $query_id )
+		{
+			unset($this->rowset[$query_id]);
+			unset($this->row[$query_id]);
+			$this->rownum[$query_id] = 0;
+
+			while( $this->rowset = @pg_fetch_array($query_id, $this->rownum[$query_id], PGSQL_ASSOC) )
+			{
+				$result[] = $this->rowset;
+				$this->rownum[$query_id]++;
+			}
+
+			return $result;
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		if( $query_id )
+		{
+			$result = array();
+			unset($this->rowset[$query_id]);
+			unset($this->row[$query_id]);
+			$this->rownum[$query_id] = 0;
+
+			while( $this->rowset = @pg_fetch_array($query_id, $this->rownum[$query_id], PGSQL_ASSOC) )
+			{
+				$result[] = $this->rowset;
+				$this->rownum[$query_id]++;
+			}
+
+			return $result;
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+extension.inc
+
+#
+#-----[ FIND ]------------------------------------------
+#
+$phpEx = "php";
+
+$starttime = 0;
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+$phpEx = "php";
+
+include(dirname(__FILE__) . '/includes/php_compat.' . $phpEx);
+
+$starttime = 0;
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+faq.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	if( count($faq_block[$i]) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	if( !empty($faq_block[$i]) )
+
+##
+#-----[ OPEN ]------------------------------------------
+#
+groupcp.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+$server_name = trim($board_config['server_name']);
+$server_protocol = ( $board_config['cookie_secure'] ) ? 'https://' : 'http://';
+$server_port = ( $board_config['server_port'] <> 80 ) ? ':' . trim($board_config['server_port']) . '/' : '/';
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+$server_name = trim($board_config['server_name']);
+$server_protocol = phpbb_server_protocol();
+$server_port = phpbb_server_port(true);
+
+#
+#-----[ FIND ]------------------------------------------
+#
+								while( list($user_id, $group_list) = @each($group_check) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+								foreach ((is_array($group_check) ? $group_check : array()) as $user_id => $group_list)
+
+
+
+
+#-----[ OPEN ]------------------------------------------
+#
+includes/auth.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+		if ( !($f_access = $db->$sql_fetchrow($result)) )
+		{
+			$db->sql_freeresult($result);
+			return array();
+		}
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		if ( !($f_access = $db->$sql_fetchrow($result)) || (is_array($f_access) && !count($f_access)) )
+		{
+			$db->sql_freeresult($result);
+			return array();
+		}
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+includes/bbcode.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	$text = preg_replace("#\[img\]((http|ftp|https|ftps)://)([^ \?&=\#\"\n\r\t<]*?(\.(jpg|jpeg|gif|png)))\[/img\]#sie", "'[img:$uid]\\1' . str_replace(' ', '%20', '\\3') . '[/img:$uid]'", $text);
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	$text = preg_replace_callback("#\[img\]((http|ftp|https|ftps)://)([^ \?&=\#\"\n\r\t<]*?(\.(jpg|jpeg|gif|png)))\[/img\]#si", function ($matches) use ($uid) {
+		return '[img:' . $uid . ']' . $matches[1] . str_replace(' ', '%20', $matches[3]) . '[/img:' . $uid . ']';
+	}, $text);
+
+#
+#
+#
+#
+#
+#-----[ FIND ]------------------------------------------
+#
+					// Check if we've already found a matching starting tag.
+					if (sizeof($stack) > 0)
+					{
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+					// Check if we've already found a matching starting tag.
+					if (count($stack) > 0)
+					{
+
+#-----[ FIND ]------------------------------------------
+#
+						$curr_nesting_depth = sizeof($stack);
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+						$curr_nesting_depth = count($stack);
+
+#-----[ FIND ]------------------------------------------
+#
+						if (sizeof($stack) > 0)
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+						if (count($stack) > 0)
+
+#-----[ FIND ]------------------------------------------
+#
+   return(sizeof($stack));
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+   return(count($stack));
+
+#
+#-----[ FIND ]------------------------------------------
+#
+   while(list($key, $val) = each($stack))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+   foreach ($stack as $key => $val)
+
+
+
+#-----[ OPEN ]------------------------------------------
+#
+includes/db.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	case 'mysql4':
+		include($phpbb_root_path . 'db/mysql4.'.$phpEx);
+		break;
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	case 'mysql4':
+		include($phpbb_root_path . 'db/mysql4.'.$phpEx);
+		break;
+
+	case 'mysqli':
+		include($phpbb_root_path . 'db/mysqli.'.$phpEx);
+		break;
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+includes/emailer.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	function emailer($use_smtp)
+	{
+		$this->reset();
+		$this->use_smtp = $use_smtp;
+		$this->reply_to = $this->from = '';
+	}
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	function __construct($use_smtp)
+	{
+		$this->emailer($use_smtp);
+	}
+
+	function emailer($use_smtp)
+	{
+		$this->reset();
+		$this->use_smtp = $use_smtp;
+		$this->reply_to = $this->from = '';
+	}
+
+#
+#-----[ FIND ]------------------------------------------
+#
+		$cc = (count($this->addresses['cc'])) ? implode(', ', $this->addresses['cc']) : '';
+		$bcc = (count($this->addresses['bcc'])) ? implode(', ', $this->addresses['bcc']) : '';
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		$cc = (!empty($this->addresses['cc']) && count($this->addresses['cc'])) ? implode(', ', $this->addresses['cc']) : '';
+		$bcc = (!empty($this->addresses['bcc']) && count($this->addresses['bcc'])) ? implode(', ', $this->addresses['bcc']) : '';
+
+#
+#-----[ FIND ]------------------------------------------
+#
+		// Set vars
+		reset ($this->vars);
+		while (list($key, $val) = each($this->vars)) 
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		// Set vars
+		reset ($this->vars);
+		foreach ((is_array($this->vars) ? $this->vars : array()) as $key => $val)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+		// Clear vars
+		reset ($this->vars);
+		while (list($key, $val) = each($this->vars)) 
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		// Clear vars
+		reset ($this->vars);
+		foreach ((is_array($this->vars) ? $this->vars : array()) as $key => $val)
+
+
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+includes/functions.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+		while ($str{0} == $charlist)
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		while ($str[0] == $charlist)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+		while ($str{strlen($str)-1} == $charlist)
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		while ($str[strlen($str)-1] == $charlist)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+function obtain_word_list(&$orig_word, &$replacement_word)
+{
+	global $db;
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+function obtain_word_list(&$orig_word, &$replacement_word)
+{
+	global $db;
+
+	$orig_word = array();
+	$replacement_word = array();
+
+##
+#-----[ FIND ]------------------------------------------
+#
+function redirect($url)
+{
+	global $db, $board_config;
+
+	if (!empty($db))
+	{
+		$db->sql_close();
+	}
+
+	if (strstr(urldecode($url), "\n") || strstr(urldecode($url), "\r") || strstr(urldecode($url), ';url'))
+	{
+		message_die(GENERAL_ERROR, 'Tried to redirect to potentially insecure url.');
+	}
+
+	$server_protocol = ($board_config['cookie_secure']) ? 'https://' : 'http://';
+	$server_name = preg_replace('#^\/?(.*?)\/?$#', '\1', trim($board_config['server_name']));
+	$server_port = ($board_config['server_port'] <> 80) ? ':' . trim($board_config['server_port']) : '';
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+function phpbb_https()
+{
+	global $board_config;
+
+	if (!empty($board_config['cookie_secure']))
+	{
+		return true;
+	}
+
+	return false;
+}
+
+function phpbb_server_protocol()
+{
+	return (phpbb_https()) ? 'https://' : 'http://';
+}
+
+function phpbb_server_port($trailing_slash = false)
+{
+	global $board_config;
+
+	$port = trim($board_config['server_port']);
+	$slash = ($trailing_slash) ? '/' : '';
+
+	if ($port == '' || $port == '80' || $port == '443')
+	{
+		return $slash;
+	}
+
+	return ':' . $port . $slash;
+}
+
+function redirect($url)
+{
+	global $db, $board_config;
+
+	if (!empty($db))
+	{
+		$db->sql_close();
+	}
+
+	if (strstr(urldecode($url), "\n") || strstr(urldecode($url), "\r") || strstr(urldecode($url), ';url'))
+	{
+		message_die(GENERAL_ERROR, 'Tried to redirect to potentially insecure url.');
+	}
+
+	$server_protocol = phpbb_server_protocol();
+	$server_name = preg_replace('#^\/?(.*?)\/?$#', '\1', trim($board_config['server_name']));
+	$server_port = phpbb_server_port();
+
+#
+#-----[ FIND ]------------------------------------------
+#
+		while( list($key, $value) = @each($images) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		foreach ((is_array($images) ? $images : array()) as $key => $value)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+		while ( list($match, $replace) = @each($lang['datetime']) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		foreach ((is_array($lang['datetime']) ? $lang['datetime'] : array()) as $match => $replace)
+
+
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+includes/functions_post.php
+
+#
+#
+#-----[ FIND ]------------------------------------------
+#
+				if (sizeof($bcc_list_ary))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+				if (count($bcc_list_ary))
+
+#-----[ FIND ]------------------------------------------
+#
+					$server_name = trim($board_config['server_name']);
+					$server_protocol = ($board_config['cookie_secure']) ? 'https://' : 'http://';
+					$server_port = ($board_config['server_port'] <> 80) ? ':' . trim($board_config['server_port']) . '/' : '/';
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+					$server_name = trim($board_config['server_name']);
+					$server_protocol = phpbb_server_protocol();
+					$server_port = phpbb_server_port(true);
+
+
+#
+#
+#-----[ FIND ]------------------------------------------
+#
+	if (sizeof($matches))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	if (count($matches))
+
+#-----[ FIND ]------------------------------------------
+#
+			for ($i = 0; $i < sizeof($test[0]); $i++)
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+			for ($i = 0; $i < count($test[0]); $i++)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+			while(list($option_id, $option_text) = @each($poll_options))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+			foreach ((is_array($poll_options) ? $poll_options : array()) as $option_id => $option_text)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+		while (list($option_id, $option_text) = each($poll_options))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		foreach ($poll_options as $option_id => $option_text)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+					while (list($user_lang, $bcc_list) = each($bcc_list_ary))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+					foreach ($bcc_list_ary as $user_lang => $bcc_list)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+			while (list($smile_url, $data) = @each($rowset))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+			foreach ((is_array($rowset) ? $rowset : array()) as $smile_url => $data)
+
+
+
+#-----[ OPEN ]------------------------------------------
+#
+includes/functions_search.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+			list($replace_synonym, $match_synonym) = split(' ', trim(strtolower($synonym_list[$j])));
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+			list($replace_synonym, $match_synonym) = explode(' ', trim(strtolower($synonym_list[$j])));
+
+#
+#-----[ FIND ]------------------------------------------
+#
+					case 'mysql4':
+						$value_sql .= ( ( $value_sql != '' ) ? ', ' : '' ) . '(\'' . $word[$i] . '\', 0)';
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+					case 'mysql4':
+					case 'mysqli':
+						$value_sql .= ( ( $value_sql != '' ) ? ', ' : '' ) . '(\'' . $word[$i] . '\', 0)';
+
+#
+#-----[ FIND ]------------------------------------------
+#
+				case 'mysql4':
+					$sql = "INSERT IGNORE INTO " . SEARCH_WORD_TABLE . " (word_text, word_common) 
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+				case 'mysql4':
+				case 'mysqli':
+					$sql = "INSERT IGNORE INTO " . SEARCH_WORD_TABLE . " (word_text, word_common) 
+
+#
+#-----[ FIND ]------------------------------------------
+#
+		case 'mysql4':
+			$sql = "SELECT word_id 
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		case 'mysql4':
+		case 'mysqli':
+			$sql = "SELECT word_id 
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	while ( list($word_in, $search_matches) = @each($search_raw_words) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	foreach ((is_array($search_raw_words) ? $search_raw_words : array()) as $word_in => $search_matches)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	while( list($word_in, $match_sql) = @each($word_insert_sql) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	foreach ((is_array($word_insert_sql) ? $word_insert_sql : array()) as $word_in => $match_sql)
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+includes/functions_selects.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	while ( list($displayname, $filename) = @each($lang) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	foreach ((is_array($lang) ? $lang : array()) as $displayname => $filename)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	while( list($offset, $zone) = @each($lang['tz']) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	foreach ((is_array($lang['tz']) ? $lang['tz'] : array()) as $offset => $zone)
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+includes/page_header.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+while( list($nav_item, $nav_array) = @each($nav_links) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+foreach ((is_array($nav_links) ? $nav_links : array()) as $nav_item => $nav_array)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+		while( list(,$nested_array) = each($nav_array) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		foreach ((is_array($nav_array) ? $nav_array : array()) as $nested_array)
+
+
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+includes/sessions.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	if (!sizeof($userdata) || !is_array($userdata) || !$userdata)
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	if (!$userdata || !is_array($userdata) || !count($userdata))
+
+#
+#
+#-----[ OPEN ]------------------------------------------
+#
+includes/smtp.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+			if (sizeof($headers) > 1)
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+			if (count($headers) > 1)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+		while(list(, $header) = each($header_array))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		foreach ($header_array as $header)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	while(list(, $bcc_address) = each($bcc))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	foreach ((is_array($bcc) ? $bcc : array()) as $bcc_address)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	while(list(, $cc_address) = each($cc))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	foreach ((is_array($cc) ? $cc : array()) as $cc_address)
+
+
+
+#-----[ OPEN ]------------------------------------------
+#
+includes/sql_parse.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+			if ($lines[$i][0] != "#")
+			{
+				$output .= $lines[$i] . "\n";
+			}
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+			if ($lines[$i] == "" || $lines[$i][0] != "#")
+			{
+				$output .= $lines[$i] . "\n";
+			}
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+includes/template.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	function Template($root = ".")
+	{
+		$this->set_rootdir($root);
+	}
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	function __construct($root = ".")
+	{
+		$this->Template($root);
+	}
+
+	function Template($root = ".")
+	{
+		$this->set_rootdir($root);
+	}
+
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#-----[ FIND ]------------------------------------------
+#
+			$blockcount = sizeof($blocks) - 1;
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+			$blockcount = count($blocks) - 1;
+
+#-----[ FIND ]------------------------------------------
+#
+				eval('$lastiteration = sizeof(' . $str . ') - 1;');
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+				eval('$lastiteration = count(' . $str . ') - 1;');
+
+#-----[ FIND ]------------------------------------------
+#
+		$varcount = sizeof($varrefs[1]);
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		$varcount = count($varrefs[1]);
+
+#-----[ FIND ]------------------------------------------
+#
+		$line_count = sizeof($code_lines);
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		$line_count = count($code_lines);
+
+#-----[ FIND ]------------------------------------------
+#
+						$code_lines[$i] = '$_' . $n[1] . '_count = ( isset($this->_tpldata[\'' . $n[1] . '.\']) ) ?  sizeof($this->_tpldata[\'' . $n[1] . '.\']) : 0;';
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+						$code_lines[$i] = '$_' . $n[1] . '_count = ( isset($this->_tpldata[\'' . $n[1] . '.\']) ) ?  count($this->_tpldata[\'' . $n[1] . '.\']) : 0;';
+
+#-----[ FIND ]------------------------------------------
+#
+						$code_lines[$i] = '$_' . $n[1] . '_count = ( isset(' . $varref . ') ) ? sizeof(' . $varref . ') : 0;';
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+						$code_lines[$i] = '$_' . $n[1] . '_count = ( isset(' . $varref . ') ) ? count(' . $varref . ') : 0;';
+
+#-----[ FIND ]------------------------------------------
+#
+						$code_lines[$i] = '$_' . $m[1] . '_count = ( isset($this->_tpldata[\'' . $m[1] . '.\']) ) ? sizeof($this->_tpldata[\'' . $m[1] . '.\']) : 0;';
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+						$code_lines[$i] = '$_' . $m[1] . '_count = ( isset($this->_tpldata[\'' . $m[1] . '.\']) ) ? count($this->_tpldata[\'' . $m[1] . '.\']) : 0;';
+
+#-----[ FIND ]------------------------------------------
+#
+						$code_lines[$i] = '$_' . $m[1] . '_count = ( isset(' . $varref . ') ) ? sizeof(' . $varref . ') : 0;';
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+						$code_lines[$i] = '$_' . $m[1] . '_count = ( isset(' . $varref . ') ) ? count(' . $varref . ') : 0;';
+
+#-----[ FIND ]------------------------------------------
+#
+		$blocks = explode(".", $blockname);
+		$blockcount = sizeof($blocks) - 1;
+		$varref = '$this->_tpldata';
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		$blocks = explode(".", $blockname);
+		$blockcount = count($blocks) - 1;
+		$varref = '$this->_tpldata';
+
+#
+#-----[ FIND ]------------------------------------------
+#
+		while(list($handle, $filename) = each($filename_array))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		foreach ((is_array($filename_array) ? $filename_array : array()) as $handle => $filename)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+		while (list($key, $val) = each($vararray))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		foreach ((is_array($vararray) ? $vararray : array()) as $key => $val)
+
+
+
+#-----[ OPEN ]------------------------------------------
+#
+includes/usercp_avatar.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+function display_avatar_gallery($mode, &$category, &$user_id, &$email, &$current_email, &$coppa, &$username, &$email, &$new_password, &$cur_password, &$password_confirm, &$icq, &$aim, &$msn, &$yim, &$website, &$location, &$occupation, &$interests, &$signature, &$viewemail, &$notifypm, &$popup_pm, &$notifyreply, &$attachsig, &$allowhtml, &$allowbbcode, &$allowsmilies, &$hideonline, &$style, &$language, &$timezone, &$dateformat, &$session_id)
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+function display_avatar_gallery($mode, &$category, &$user_id, &$current_email, &$coppa, &$username, &$email, &$new_password, &$cur_password, &$password_confirm, &$icq, &$aim, &$msn, &$yim, &$website, &$location, &$occupation, &$interests, &$signature, &$viewemail, &$notifypm, &$popup_pm, &$notifyreply, &$attachsig, &$allowhtml, &$allowbbcode, &$allowsmilies, &$hideonline, &$style, &$language, &$timezone, &$dateformat, &$session_id)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	for($i = 0; $i < count($avatar_images[$category]); $i++)
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	for($i = 0; $i < ((!empty($avatar_images[$category])) ? count($avatar_images[$category]) : 0); $i++)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+		list($category, ) = each($avatar_images);
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		$category = key($avatar_images);
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	while( list($key) = each($avatar_images) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	foreach (array_keys($avatar_images) as $key)
+
+
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+includes/usercp_confirm.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	$char = $code{$i};
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	$char = $code[$i];
+
+#
+#-----[ FIND ]------------------------------------------
+#
+			$char = $code{$k};
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+			$char = $code[$k];
+
+#
+#-----[ FIND ]------------------------------------------
+#
+		$pixel = ord($scanline{$i});
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		$pixel = ord($scanline[$i]);
+
+#
+#-----[ FIND ]------------------------------------------
+#
+			$new_line .= $scanline{$i};
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+			$new_line .= $scanline[$i];
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+includes/usercp_register.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	display_avatar_gallery($mode, $avatar_category, $user_id, $email, $current_email, $coppa, $username, $email, $new_password, $cur_password, $password_confirm, $icq, $aim, $msn, $yim, $website, $location, $occupation, $interests, $signature, $viewemail, $notifypm, $popup_pm, $notifyreply, $attachsig, $allowhtml, $allowbbcode, $allowsmilies, $allowviewonline, $user_style, $user_lang, $user_timezone, $user_dateformat, $userdata['session_id']);
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	display_avatar_gallery($mode, $avatar_category, $user_id, $current_email, $coppa, $username, $email, $new_password, $cur_password, $password_confirm, $icq, $aim, $msn, $yim, $website, $location, $occupation, $interests, $signature, $viewemail, $notifypm, $popup_pm, $notifyreply, $attachsig, $allowhtml, $allowbbcode, $allowsmilies, $allowviewonline, $user_style, $user_lang, $user_timezone, $user_dateformat, $userdata['session_id']);
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	while( list($var, $param) = @each($strip_var_list) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	foreach ((is_array($strip_var_list) ? $strip_var_list : array()) as $var => $param)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	while( list($var, $param) = @each($trim_var_list) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	foreach ((is_array($trim_var_list) ? $trim_var_list : array()) as $var => $param)
+
+
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+index.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+							if ( count($forum_moderators[$forum_id]) > 0 )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+							if ( !empty($forum_moderators[$forum_id]) )
+
+#
+#-----[ FIND ]------------------------------------------
+#
+										while( list($check_topic_id, $check_post_time) = @each($new_topic_data[$forum_id]) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+										foreach ((is_array($new_topic_data[$forum_id]) ? $new_topic_data[$forum_id] : array()) as $check_topic_id => $check_post_time)
+
+
+
+##
+#-----[ OPEN ]------------------------------------------
+#
+language/lang_english/lang_admin.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+$lang['Gzip_compression'] ='Gzip compression';
+$lang['Not_available'] = 'Not available';
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+$lang['Gzip_compression'] ='Gzip compression';
+$lang['PHP_version'] = 'PHP version';
+$lang['DB_type'] = 'Database type';
+$lang['Not_available'] = 'Not available';
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+login.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+						if( !ereg("sid=", $forward_match[$i]) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+						if( !preg_match("/sid=/", $forward_match[$i]) )
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+modcp.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+			if ( sizeof($count_sql) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+			if ( count($count_sql) )
+
+#
+#-----[ FIND ]------------------------------------------
+#
+				for($i = 0; $i < sizeof($count_sql); $i++)
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+				for($i = 0; $i < count($count_sql); $i++)
+
+#-----[ OPEN ]------------------------------------------
+#
+posting.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+			$tracking_topics = ( !empty($HTTP_COOKIE_VARS[$board_config['cookie_name'] . '_t']) ) ? unserialize($HTTP_COOKIE_VARS[$board_config['cookie_name'] . '_t']) : array();
+			$tracking_forums = ( !empty($HTTP_COOKIE_VARS[$board_config['cookie_name'] . '_f']) ) ? unserialize($HTTP_COOKIE_VARS[$board_config['cookie_name'] . '_f']) : array();
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+			$tracking_topics = ( !empty($HTTP_COOKIE_VARS[$board_config['cookie_name'] . '_t']) ) ? phpbb_unserialize($HTTP_COOKIE_VARS[$board_config['cookie_name'] . '_t']) : array();
+			$tracking_forums = ( !empty($HTTP_COOKIE_VARS[$board_config['cookie_name'] . '_f']) ) ? phpbb_unserialize($HTTP_COOKIE_VARS[$board_config['cookie_name'] . '_f']) : array();
+
+#
+#-----[ FIND ]------------------------------------------
+#
+$params = array('submit' => 'post', 'preview' => 'preview', 'delete' => 'delete', 'poll_delete' => 'poll_delete', 'poll_add' => 'add_poll_option', 'poll_edit' => 'edit_poll_option', 'mode' => 'mode');
+while( list($var, $param) = @each($params) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+$params = array('submit' => 'post', 'preview' => 'preview', 'delete' => 'delete', 'poll_delete' => 'poll_delete', 'poll_add' => 'add_poll_option', 'poll_edit' => 'edit_poll_option', 'mode' => 'mode');
+foreach ((is_array($params) ? $params : array()) as $var => $param)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+$params = array('forum_id' => POST_FORUM_URL, 'topic_id' => POST_TOPIC_URL, 'post_id' => POST_POST_URL);
+while( list($var, $param) = @each($params) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+$params = array('forum_id' => POST_FORUM_URL, 'topic_id' => POST_TOPIC_URL, 'post_id' => POST_POST_URL);
+foreach ((is_array($params) ? $params : array()) as $var => $param)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+		while( list($option_id, $option_text) = @each($HTTP_POST_VARS['poll_option_text']) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		foreach ((is_array($HTTP_POST_VARS['poll_option_text']) ? $HTTP_POST_VARS['poll_option_text'] : array()) as $option_id => $option_text)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+		while( list($option_id, $option_text) = each($poll_options) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		foreach ($poll_options as $option_id => $option_text)
+
+
+
+##
+#-----[ OPEN ]------------------------------------------
+#
+privmsg.php
+
+#
+#
+#
+#
+#
+#
+#-----[ FIND ]------------------------------------------
+#
+			for ($i = 0; $i < sizeof($mark_list); $i++)
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+			for ($i = 0; $i < count($mark_list); $i++)
+
+#-----[ FIND ]------------------------------------------
+#
+					if (sizeof($update_users))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+					if (count($update_users))
+
+#-----[ FIND ]------------------------------------------
+#
+	if (sizeof($mark_list))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	if (is_array($mark_list) && count($mark_list))
+
+#-----[ FIND ]------------------------------------------
+#
+		$saved_sql_id = '';
+		for ($i = 0; $i < sizeof($mark_list); $i++)
+		{
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		$saved_sql_id = '';
+		for ($i = 0; $i < count($mark_list); $i++)
+		{
+
+#-----[ FIND ]------------------------------------------
+#
+
+				if (sizeof($update_users))
+				{
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+
+				if (count($update_users))
+				{
+
+#-----[ FIND ]------------------------------------------
+#
+				$server_name = trim($board_config['server_name']);
+				$server_protocol = ( $board_config['cookie_secure'] ) ? 'https://' : 'http://';
+				$server_port = ( $board_config['server_port'] <> 80 ) ? ':' . trim($board_config['server_port']) . '/' : '/';
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+				$server_name = trim($board_config['server_name']);
+				$server_protocol = phpbb_server_protocol();
+				$server_port = phpbb_server_port(true);
+
+#
+#-----[ FIND ]------------------------------------------
+#
+						while (list($type, $users) = each($update_users))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+						foreach ($update_users as $type => $users)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+							while (list($user_id, $dec) = each($users))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+							foreach ($users as $user_id => $dec)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+						while (list($type, $dec_ary) = each($update_list))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+						foreach ($update_list as $type => $dec_ary)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+							while (list($dec, $user_ary) = each($dec_ary))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+							foreach ($dec_ary as $dec => $user_ary)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+				{
+					while (list($type, $users) = each($update_users))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+				{
+					foreach ($update_users as $type => $users)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+					{
+						while (list($user_id, $dec) = each($users))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+					{
+						foreach ($users as $user_id => $dec)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+
+					while (list($type, $dec_ary) = each($update_list))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+
+					foreach ($update_list as $type => $dec_ary)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+
+						while (list($dec, $user_ary) = each($dec_ary))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+
+						foreach ($dec_ary as $dec => $user_ary)
+
+
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+profile.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+$server_name = trim($board_config['server_name']);
+$server_protocol = ( $board_config['cookie_secure'] ) ? 'https://' : 'http://';
+$server_port = ( $board_config['server_port'] <> 80 ) ? ':' . trim($board_config['server_port']) . '/' : '/';
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+$server_name = trim($board_config['server_name']);
+$server_protocol = phpbb_server_protocol();
+$server_port = phpbb_server_port(true);
+
+#
+#
+#-----[ OPEN ]------------------------------------------
+#
+search.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+			$split_search = ( !strstr($multibyte_charset, $lang['ENCODING']) ) ?  split_words(clean_words('search', $stripped_keywords, $stopword_array, $synonym_array), 'search') : split(' ', $search_keywords);	
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+			$split_search = ( !strstr($multibyte_charset, $lang['ENCODING']) ) ?  split_words(clean_words('search', $stripped_keywords, $stopword_array, $synonym_array), 'search') : explode(' ', $search_keywords);	
+
+#
+#-----[ FIND ]------------------------------------------
+#
+				$total_match_count = sizeof($search_ids);
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+				$total_match_count = count($search_ids);
+
+#
+#-----[ FIND ]------------------------------------------
+#
+					list($replace_synonym, $match_synonym) = split(' ', trim(strtolower($synonym_array[$k]))); 
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+					list($replace_synonym, $match_synonym) = explode(' ', trim(strtolower($synonym_array[$k]))); 
+
+#
+#-----[ FIND ]------------------------------------------
+#
+							while( list($post_id, $match_count) = @each($result_list) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+							foreach ((is_array($result_list) ? $result_list : array()) as $post_id => $match_count)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+			while( list($post_id, $matches) = each($result_list) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+			foreach ($result_list as $post_id => $matches)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+			while( list($key, $value) = each($is_auth_ary) )
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+			foreach ($is_auth_ary as $key => $value)
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	while( list($cat_id, $cat_title) = @each($list_cat))
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	foreach ((is_array($list_cat) ? $list_cat : array()) as $cat_id => $cat_title)
+
+
+
+#-----[ OPEN ]------------------------------------------
+#
+templates/subSilver/admin/board_config_body.tpl
+
+#
+#-----[ FIND ]------------------------------------------
+#
+		<td class="row2"><input type="radio" name="cookie_secure" value="0" {S_COOKIE_SECURE_DISABLED} />{L_DISABLED}&nbsp; &nbsp;<input type="radio" name="cookie_secure" value="1" {S_COOKIE_SECURE_ENABLED} />{L_ENABLED}</td>
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		<td class="row2"><input type="radio" name="cookie_secure" value="0" {S_COOKIE_SECURE_DISABLED} /> HTTP&nbsp; &nbsp;<input type="radio" name="cookie_secure" value="1" {S_COOKIE_SECURE_ENABLED} /> HTTPS</td>
+
+
+#-----[ OPEN ]------------------------------------------
+#
+templates/subSilver/admin/index_body.tpl
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	<td class="row1" nowrap="nowrap">{L_GZIP_COMPRESSION}:</td>
+	<td class="row2"><b>{GZIP_COMPRESSION}</b></td>
+  </tr>
+</table>
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	<td class="row1" nowrap="nowrap">{L_GZIP_COMPRESSION}:</td>
+	<td class="row2"><b>{GZIP_COMPRESSION}</b></td>
+  </tr>
+  <tr> 
+	<td class="row1" nowrap="nowrap">{L_PHP_VERSION}:</td>
+	<td class="row2"><b>{PHP_VERSION}</b></td>
+	<td class="row1" nowrap="nowrap">{L_DB_TYPE}:</td>
+	<td class="row2"><b>{DB_TYPE_VERSION}</b></td>
+  </tr>
+</table>
+
+#
+#-----[ FIND ]------------------------------------------
+#
+</table>
+
+<h1>{L_VERSION_INFORMATION}</h1>
+
+{VERSION_INFO}
+
+<br />
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+</table>
+
+<!--
+<h1>{L_VERSION_INFORMATION}</h1>
+
+{VERSION_INFO}
+-->
+
+<br />
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+templates/subSilver/index_body.tpl
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	<th width="50" class="thTop" nowrap="nowrap">&nbsp;{L_TOPICS}&nbsp;</th>
+	<th width="50" class="thTop" nowrap="nowrap">&nbsp;{L_POSTS}&nbsp;</th>
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	<th width="50" class="thTop responsive-hide" nowrap="nowrap">&nbsp;{L_TOPICS}&nbsp;</th>
+	<th width="50" class="thTop responsive-hide" nowrap="nowrap">&nbsp;{L_POSTS}&nbsp;</th>
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	<td class="row2" align="center" valign="middle" height="50"><span class="gensmall">{catrow.forumrow.TOPICS}</span></td>
+	<td class="row2" align="center" valign="middle" height="50"><span class="gensmall">{catrow.forumrow.POSTS}</span></td>
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	<td class="row2 responsive-hide" align="center" valign="middle" height="50"><span class="gensmall">{catrow.forumrow.TOPICS}</span></td>
+	<td class="row2 responsive-hide" align="center" valign="middle" height="50"><span class="gensmall">{catrow.forumrow.POSTS}</span></td>
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+templates/subSilver/overall_header.tpl
+
+#
+#-----[ FIND ]------------------------------------------
+#
+<meta http-equiv="Content-Type" content="text/html; charset={S_CONTENT_ENCODING}">
+<meta http-equiv="Content-Style-Type" content="text/css">
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+<meta http-equiv="Content-Type" content="text/html; charset={S_CONTENT_ENCODING}">
+<meta http-equiv="Content-Style-Type" content="text/css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+#
+#-----[ FIND ]------------------------------------------
+#
+/* Import the fancy styles for IE only (NS4.x doesn't use the @import function) */
+@import url("templates/subSilver/formIE.css"); 
+-->
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+/* Import the fancy styles for IE only (NS4.x doesn't use the @import function) */
+@import url("templates/subSilver/formIE.css"); 
+
+/* Below 800px, hide marked columns and put the logo above the navigation. */
+@media screen and (max-width: 800px) {
+	.responsive-hide { display: none; }
+	.responsive-header,
+	.responsive-header > tbody,
+	.responsive-header > tr,
+	.responsive-header > tbody > tr,
+	.responsive-logo,
+	.responsive-nav {
+		display: block;
+		width: 100%;
+		text-align: center;
+	}
+	.responsive-nav table {
+		margin-left: auto;
+		margin-right: auto;
+	}
+}
+-->
+
+#
+#-----[ FIND ]------------------------------------------
+#
+		<td class="bodyline"><table width="100%" cellspacing="0" cellpadding="0" border="0">
+			<tr> 
+				<td><a href="{U_INDEX}"><img src="templates/subSilver/images/logo_phpBB.gif" border="0" alt="{L_INDEX}" vspace="1" /></a></td>
+				<td align="center" width="100%" valign="middle"><span class="maintitle">{SITENAME}</span><br /><span class="gen">{SITE_DESCRIPTION}<br />&nbsp; </span> 
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		<td class="bodyline"><table class="responsive-header" width="100%" cellspacing="0" cellpadding="0" border="0">
+			<tr> 
+				<td class="responsive-logo"><a href="{U_INDEX}"><img src="templates/subSilver/images/logo_phpBB.gif" border="0" alt="{L_INDEX}" vspace="1" /></a></td>
+				<td class="responsive-nav" align="center" width="100%" valign="middle"><span class="maintitle">{SITENAME}</span><br /><span class="gen">{SITE_DESCRIPTION}<br />&nbsp; </span> 
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+templates/subSilver/subSilver.cfg
+
+#
+#-----[ FIND ]------------------------------------------
+#
+define(TEMPLATE_CONFIG, TRUE);
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+define('TEMPLATE_CONFIG', TRUE);
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+templates/subSilver/subSilver.css
+
+#
+#-----[ FIND ]------------------------------------------
+#
+/* Import the fancy styles for IE only (NS4.x doesn't use the @import function) */
+@import url("formIE.css");
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+/* Import the fancy styles for IE only (NS4.x doesn't use the @import function) */
+@import url("formIE.css");
+
+/* Below 800px, hide marked columns and put the logo above the navigation. */
+@media screen and (max-width: 800px) {
+	.responsive-hide { display: none; }
+	.responsive-header,
+	.responsive-header > tbody,
+	.responsive-header > tr,
+	.responsive-header > tbody > tr,
+	.responsive-logo,
+	.responsive-nav {
+		display: block;
+		width: 100%;
+		text-align: center;
+	}
+	.responsive-nav table {
+		margin-left: auto;
+		margin-right: auto;
+	}
+}
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+templates/subSilver/viewforum_body.tpl
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	  <th width="50" align="center" class="thTop" nowrap="nowrap">&nbsp;{L_REPLIES}&nbsp;</th>
+	  <th width="100" align="center" class="thTop" nowrap="nowrap">&nbsp;{L_AUTHOR}&nbsp;</th>
+	  <th width="50" align="center" class="thTop" nowrap="nowrap">&nbsp;{L_VIEWS}&nbsp;</th>
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	  <th width="50" align="center" class="thTop responsive-hide" nowrap="nowrap">&nbsp;{L_REPLIES}&nbsp;</th>
+	  <th width="100" align="center" class="thTop" nowrap="nowrap">&nbsp;{L_AUTHOR}&nbsp;</th>
+	  <th width="50" align="center" class="thTop responsive-hide" nowrap="nowrap">&nbsp;{L_VIEWS}&nbsp;</th>
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	  <td class="row2" align="center" valign="middle"><span class="postdetails">{topicrow.REPLIES}</span></td>
+	  <td class="row3" align="center" valign="middle"><span class="name">{topicrow.TOPIC_AUTHOR}</span></td>
+	  <td class="row2" align="center" valign="middle"><span class="postdetails">{topicrow.VIEWS}</span></td>
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	  <td class="row2 responsive-hide" align="center" valign="middle"><span class="postdetails">{topicrow.REPLIES}</span></td>
+	  <td class="row3" align="center" valign="middle"><span class="name">{topicrow.TOPIC_AUTHOR}</span></td>
+	  <td class="row2 responsive-hide" align="center" valign="middle"><span class="postdetails">{topicrow.VIEWS}</span></td>
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+viewforum.php
+
+#
+#-----[ FIND ]------------------------------------------
+#
+			$tracking_forums = ( isset($HTTP_COOKIE_VARS[$board_config['cookie_name'] . '_f']) ) ? unserialize($HTTP_COOKIE_VARS[$board_config['cookie_name'] . '_f']) : array();
+			$tracking_topics = ( isset($HTTP_COOKIE_VARS[$board_config['cookie_name'] . '_t']) ) ? unserialize($HTTP_COOKIE_VARS[$board_config['cookie_name'] . '_t']) : array();
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+			$tracking_forums = ( isset($HTTP_COOKIE_VARS[$board_config['cookie_name'] . '_f']) ) ? phpbb_unserialize($HTTP_COOKIE_VARS[$board_config['cookie_name'] . '_f']) : array();
+			$tracking_topics = ( isset($HTTP_COOKIE_VARS[$board_config['cookie_name'] . '_t']) ) ? phpbb_unserialize($HTTP_COOKIE_VARS[$board_config['cookie_name'] . '_t']) : array();
+
+#
+#-----[ OPEN ]------------------------------------------
+#
+viewtopic.php
+
+#
+#
+#-----[ FIND ]------------------------------------------
+#
+	for($i = 0; $i < sizeof($words); $i++)
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	for($i = 0; $i < count($words); $i++)
+
+#-----[ FIND ]------------------------------------------
+#
+	$tracking_topics = ( isset($HTTP_COOKIE_VARS[$board_config['cookie_name'] . '_t']) ) ? unserialize($HTTP_COOKIE_VARS[$board_config['cookie_name'] . '_t']) : array();
+	$tracking_forums = ( isset($HTTP_COOKIE_VARS[$board_config['cookie_name'] . '_f']) ) ? unserialize($HTTP_COOKIE_VARS[$board_config['cookie_name'] . '_f']) : array();
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	$tracking_topics = ( isset($HTTP_COOKIE_VARS[$board_config['cookie_name'] . '_t']) ) ? phpbb_unserialize($HTTP_COOKIE_VARS[$board_config['cookie_name'] . '_t']) : array();
+	$tracking_forums = ( isset($HTTP_COOKIE_VARS[$board_config['cookie_name'] . '_f']) ) ? phpbb_unserialize($HTTP_COOKIE_VARS[$board_config['cookie_name'] . '_f']) : array();
+
+#
+#-----[ FIND ]------------------------------------------
+#
+	if ( $vote_info = $db->sql_fetchrowset($result) )
+	{
+		$db->sql_freeresult($result);
+		$vote_options = count($vote_info);
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+	$vote_info = $db->sql_fetchrowset($result);
+	if ( is_array($vote_info) && count($vote_info) )
+	{
+		$db->sql_freeresult($result);
+		$vote_options = count($vote_info);
+
+#
+#-----[ FIND ]------------------------------------------
+#
+			$user_sig = str_replace('\"', '"', substr(@preg_replace('#(\>(((?>([^><]+|(?R)))*)\<))#se', "@preg_replace(\$orig_word, \$replacement_word, '\\0')", '>' . $user_sig . '<'), 1, -1));
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+			$user_sig = str_replace('\"', '"', substr(@preg_replace_callback('#(\>(((?>([^><]+|(?R)))*)\<))#s', function ($matches) use ($orig_word, $replacement_word) {
+				return preg_replace($orig_word, $replacement_word, $matches[0]);
+			}, '>' . $user_sig . '<'), 1, -1));
+
+#
+#-----[ FIND ]------------------------------------------
+#
+		$message = str_replace('\"', '"', substr(@preg_replace('#(\>(((?>([^><]+|(?R)))*)\<))#se', "@preg_replace(\$orig_word, \$replacement_word, '\\0')", '>' . $message . '<'), 1, -1));
+
+#
+#-----[ REPLACE WITH ]------------------------------------------
+#
+		$message = str_replace('\"', '"', substr(@preg_replace_callback('#(\>(((?>([^><]+|(?R)))*)\<))#s', function ($matches) use ($orig_word, $replacement_word) {
+			return preg_replace($orig_word, $replacement_word, $matches[0]);
+		}, '>' . $message . '<'), 1, -1));
+
+#
+#-----[ SAVE/CLOSE ALL FILES ]------------------------------------------
+#
+# EoM
